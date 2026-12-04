@@ -57,5 +57,6 @@ Versand braucht SMTP-Zugangsdaten (`SMTP_*`); ohne sie landet die Mail nur im Se
 
 **GitHub Actions statt EAS Build.** Wie bei PULSE ONE: `.github/workflows/testflight.yml` erzeugt das native Projekt
 (Expo Prebuild), signiert mit dem App-Store-Connect-Schlüssel und lädt zu TestFlight hoch. Kein Apple-Login am PC,
-kein EAS-Kontingent. Preis: Das Repo ist privat, Mac-Runner zählen zehnfach (rund 300 von 2.000 Freiminuten je Build).
+kein EAS-Kontingent. Das Repo ist öffentlich (Entscheidung des Inhabers, 04.12.2026): Builds kostenlos, Code sichtbar –
+Zugangsdaten deshalb ausschließlich in Secrets bzw. in `.env.production` auf dem Server.
 Team-ID `86W9BY22V9` steht in `app.json` und als `APPLE_TEAM_ID` auf dem Server.

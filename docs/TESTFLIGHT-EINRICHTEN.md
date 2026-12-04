@@ -40,5 +40,5 @@ App Store Connect → Wunschzettel → **TestFlight** → Interne Tests → Grup
 Einladung in der TestFlight-App annehmen → **Installieren**.
 
 ## Kosten
-Das Repository ist privat. Mac-Runner zählen dort zehnfach: Ein Build verbraucht rund 300 der 2.000
-Freiminuten im Monat. Die normalen Prüfungen (Tests, Lint) laufen auf Linux und kosten fast nichts.
+Das Repository ist öffentlich (wie PULSE ONE), deshalb sind die Builds auf GitHub kostenlos.
+Zugangsdaten gehören nie ins Repository, nur in die Secrets.
