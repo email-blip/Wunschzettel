@@ -1,0 +1,167 @@
+name: TestFlight
+
+# Nur von Hand: baut die iPhone-App auf einem Mac-Runner, signiert sie automatisch mit dem
+# App-Store-Connect-Schluessel und laedt sie fuer INTERNE TestFlight-Tests hoch.
+# Gleiches Verfahren wie bei PULSE ONE. Keine externen Tester, keine App-Store-Einreichung.
+#
+# Braucht drei Repository-Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
+# (Inhalt der Datei AuthKey_XXXX.p8, als Text oder base64). Siehe docs/TESTFLIGHT-EINRICHTEN.md.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  XCODE_VERSION: "26.6"
+  NODE_VERSION: "22"
+  TEAM_ID: "86W9BY22V9" # Apple-Developer-Team des Inhabers (kein Geheimnis)
+  EXPO_PUBLIC_API_URL: "https://wunschzettel.gut-waitzrodt.de"
+  EXPO_NO_TELEMETRY: "1"
+  CI: "1"
+
+jobs:
+  archive-upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Secrets pruefen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$ASC_KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then echo "::error::Fehlende Secrets:$missing (siehe docs/TESTFLIGHT-EINRICHTEN.md)"; exit 1; fi
+
+      - name: Xcode waehlen
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Abhaengigkeiten installieren
+        run: npm ci
+
+      - name: Natives iOS-Projekt erzeugen (Expo Prebuild)
+        run: |
+          printf 'EXPO_PUBLIC_API_URL=%s\n' "$EXPO_PUBLIC_API_URL" > .env
+          npx expo prebuild --platform ios --clean --no-install
+          WORKSPACE=$(ls -d ios/*.xcworkspace 2>/dev/null | head -n1 || true)
+          NAME=$(basename "$(ls -d ios/*.xcodeproj | head -n1)" .xcodeproj)
+          echo "APP_NAME=$NAME" >> "$GITHUB_ENV"
+          # Build-Nummer = Laufnummer des Workflows (steigt automatisch)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "ios/$NAME/Info.plist"
+
+      - name: CocoaPods-Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}
+
+      - name: Pods installieren
+        run: cd ios && pod install
+
+      - name: API-Schluessel schreiben
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set +x
+          key="$RUNNER_TEMP/AuthKey_${ASC_KEY_ID}.p8"
+          if printf '%s' "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8" > "$key"
+          else
+            printf '%s' "$ASC_KEY_P8" | base64 --decode > "$key"
+          fi
+          grep -q "BEGIN PRIVATE KEY" "$key" || { echo "::error::ASC_KEY_P8 ist kein gueltiger .p8-Schluessel"; exit 1; }
+          chmod 600 "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Archivieren (automatische Signierung mit API-Schluessel)
+        # Das Team hat keine registrierten Geraete, deshalb kann Xcode kein Entwicklungsprofil anlegen.
+        # Weg 1 signiert mit der Distributions-Identitaet (App-Store-Profil, keine Geraete noetig).
+        # Weg 2 signiert das Archiv ad hoc; der Export signiert dann fuer den App Store neu.
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          archive() {
+            rm -rf "build/$APP_NAME.xcarchive"
+            xcodebuild archive -workspace "ios/$APP_NAME.xcworkspace" -scheme "$APP_NAME" -configuration Release \
+              -destination "generic/platform=iOS" -archivePath "build/$APP_NAME.xcarchive" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+              DEVELOPMENT_TEAM="$TEAM_ID" "$@" \
+              > build-archive.log 2>&1 || true
+            grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" build-archive.log | head -60 || true
+            grep -q "ARCHIVE SUCCEEDED" build-archive.log
+          }
+          mkdir -p build
+          echo "== Weg 1: automatische Signierung, Distributions-Identitaet"
+          if archive CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution"; then exit 0; fi
+          cp build-archive.log build-archive-weg1.log
+          echo "== Weg 2: ad hoc signiertes Archiv, Neu-Signierung beim Export"
+          archive CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER=""
+
+      - name: Exportieren und zu App Store Connect hochladen
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><true/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "build/$APP_NAME.xcarchive" \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee build-export.log | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload" || true
+          grep -q "EXPORT SUCCEEDED" build-export.log
+          echo "Build ${{ github.run_number }} ist bei App Store Connect (internes TestFlight)."
+
+      - name: API-Schluessel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
+
+      - name: Protokolle hochladen (7 Tage)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-${{ github.run_number }}
+          path: |
+            app/build-archive.log
+            app/build-archive-weg1.log
+            app/build-export.log
+            app/build/export/*.log
+          retention-days: 7
+          if-no-files-found: ignore

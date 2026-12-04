@@ -24,7 +24,8 @@
       },
       "associatedDomains": [
         "webcredentials:wunschzettel.gut-waitzrodt.de"
-      ]
+      ],
+      "appleTeamId": "86W9BY22V9"
     },
     "android": {
       "package": "de.sommerlabs.wunschzettel",
@@ -87,7 +88,10 @@
       }
     },
     "updates": {
-      "url": "https://u.expo.dev/97d685f2-48cc-4c14-a687-8362b52d3839"
+      "url": "https://u.expo.dev/97d685f2-48cc-4c14-a687-8362b52d3839",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }
