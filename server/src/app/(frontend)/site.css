@@ -1,0 +1,180 @@
+/* Wunschzettel – schlanke Begleitseiten (Einladung, Rechtliches). Farbwelt wie die App: Nordpol-Postamt. */
+:root {
+  --sky-1: #0b2622;
+  --sky-2: #123a31;
+  --sky-3: #1c5142;
+  --paper: #fbf3e4;
+  --paper-line: #e6d8be;
+  --ink: #2a211b;
+  --ink-soft: #6b5d50;
+  --red: #c8302c;
+  --gold: #e9b44c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--paper);
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(233, 180, 76, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3));
+  background-attachment: fixed;
+  font:
+    1.0625rem/1.6 'Atkinson Hyperlegible',
+    'Trebuchet MS',
+    Verdana,
+    sans-serif;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+}
+
+.stage {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 6vw, 4rem) 1rem 4rem;
+}
+
+h1 {
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.05;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  color: #b9d3c6;
+  margin: 0 0 2rem;
+}
+
+/* Die Papierkarte: leicht gedreht, gestanzter Rand, Stempel oben rechts */
+.note {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 1.25rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 18px 40px rgba(0, 0, 0, 0.35);
+  transform: rotate(-0.6deg);
+}
+.note::after {
+  content: '★';
+  position: absolute;
+  top: -0.9rem;
+  right: 1rem;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 0 #8f1f1c;
+  transform: rotate(12deg);
+}
+.note h2 {
+  font-family: 'Baloo 2', 'Trebuchet MS', sans-serif;
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+.note p {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--ink-soft);
+}
+
+.code {
+  display: block;
+  font:
+    700 clamp(1.75rem, 9vw, 2.5rem)/1 ui-monospace,
+    'Cascadia Mono',
+    Menlo,
+    monospace;
+  letter-spacing: 0.12em;
+  padding: 0.9rem 0.5rem;
+  margin: 0.5rem 0 1rem;
+  text-align: center;
+  border: 2px dashed var(--paper-line);
+  border-radius: 0.9rem;
+  background: #fffaf0;
+  user-select: all;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 0 #8f1f1c;
+  transition: transform 0.12s ease;
+}
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8f1f1c;
+}
+
+a {
+  color: var(--gold);
+}
+.note a:not(.btn) {
+  color: var(--red);
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.steps {
+  margin: 1.5rem 0 0;
+  padding-left: 1.25rem;
+  color: #d9e7df;
+}
+.steps li {
+  margin-bottom: 0.4rem;
+}
+
+.foot {
+  margin-top: 2.5rem;
+  font-size: 0.9rem;
+  color: #9dbdae;
+}
+
+.prose {
+  color: var(--ink);
+}
+.prose h2 {
+  margin-top: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

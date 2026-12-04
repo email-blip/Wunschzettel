@@ -1,0 +1,60 @@
+# Wunschzettel-Server – dockt an den bereits laufenden Caddy an (Setup "driveboddy"), VOLLSTÄNDIG ISOLIERT.
+# Eigene Datenbank, eigenes privates Netz, eigene Volumes, eigene Secrets (Muster: Hofhelden).
+# Kein veröffentlichter Port; Caddy erreicht den Container "wunschzettel-app" über das geteilte Proxy-Netz.
+#
+# Start:  docker compose -f docker-compose.coexist.yml --env-file .env.production up -d --build
+
+services:
+  wunschzettel-db:
+    image: postgres:16
+    container_name: wunschzettel-db
+    environment:
+      POSTGRES_USER: wunschadmin
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: wunschzettel
+      TZ: UTC
+      PGTZ: UTC
+    volumes:
+      - wunschzettel-dbdata:/var/lib/postgresql/data
+    networks:
+      - intern
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wunschadmin -d wunschzettel']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  wunschzettel-app:
+    build:
+      context: .
+    container_name: wunschzettel-app
+    environment:
+      DATABASE_URI: postgres://wunschadmin:${DB_PASSWORD}@wunschzettel-db:5432/wunschzettel
+      DB_PUSH: ${DB_PUSH:-true}
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PUBLIC_URL: ${PUBLIC_URL:-https://wunschzettel.gut-waitzrodt.de}
+      NODE_ENV: production
+    volumes:
+      - wunschzettel-media:/app/media
+    networks:
+      - intern # erreicht die eigene Datenbank
+      - proxy # erreichbar für den vorhandenen Caddy
+    depends_on:
+      wunschzettel-db:
+        condition: service_healthy
+    restart: unless-stopped
+    # Der Server ist knapp an Arbeitsspeicher – Obergrenze, damit die Nachbarn nicht leiden.
+    mem_limit: 512m
+
+networks:
+  intern:
+  proxy:
+    external: true
+    name: driveboddy_default
+
+volumes:
+  wunschzettel-dbdata:
+  wunschzettel-media:

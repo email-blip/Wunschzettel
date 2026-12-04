@@ -1,0 +1,16 @@
+# Build-Kontext schlank halten – diese Dinge gehören NICHT ins Image
+node_modules
+.next
+out
+build
+*.db
+*.db-shm
+*.db-wal
+media
+test-results
+playwright-report
+.git
+.env
+.env*.local
+npm-debug.log*
+.DS_Store

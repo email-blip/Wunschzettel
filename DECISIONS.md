@@ -1,0 +1,38 @@
+# Entscheidungen
+
+**Echte App statt PWA.** Hofhelden ist eine PWA; hier war ausdrücklich eine iPhone-App gewünscht. Deshalb
+Expo/React Native mit dem Build-Weg von MyBody (EAS Build in der Cloud → TestFlight, kein Mac nötig).
+
+**Server wie Hofhelden.** Payload 3 + Next + Postgres auf dem vorhandenen Hetzner-Rechner statt eines
+Fremddienstes: bekannte Technik, keine laufenden Zusatzkosten, Daten der Kinder bleiben auf eigenem Server
+in Deutschland. Preis dafür: Der Rechner ist knapp (Platte/RAM) – der Container hat ein 512-MB-Limit.
+
+**Geheimhaltung serverseitig.** Der Kern der App („wer schenkt was“ bleibt geheim) wird über Zugriffsregeln
+erzwungen und durch 21 Integrationstests abgesichert. Eine App-seitige Ausblendung allein wäre umgehbar.
+
+**Kinderprofile ohne eigene Zugangsdaten.** Eltern legen Profile an und wechseln per Tipp. Vermeidet
+E-Mail-Adressen von Kindern (Datenschutz, Apple-Richtlinien) und Passwort-Frust.
+
+**Sprache folgt dem Profil, nicht dem Geburtsdatum.** Eltern wählen die Ansprache (`kind`/`jugend`/`erwachsen`).
+Ein Alter müsste man pflegen, und ein Zwölfjähriger will nicht kindlich angesprochen werden.
+
+**Kreise mit Einladungscode.** 8 Zeichen ohne verwechselbare Buchstaben, erneuerbar. Kein Adressbuch-Zugriff,
+keine Suche nach Personen – wer den Code nicht hat, sieht nichts.
+
+**Emojis statt Illustrationen (vorerst).** Avatare, Anlass-Marken und Partikel sind Emojis/Zeichen: sofort
+vollständig, barrierearm, null Lizenzfragen. Eigene Illustrationen und Lottie-Animationen sind der nächste
+Ausbauschritt, sobald der Ablauf im Familientest bestätigt ist.
+
+**Töne synthetisch erzeugt** (`scripts/generate-sounds.mjs`): keine Lizenzen, winzige Dateien, jederzeit
+anpassbar – gleiches Vorgehen wie bei Hofhelden.
+
+**Link-Vorschau über den eigenen Server** mit Schutz gegen Zugriffe auf interne Adressen. Die App ruft nie
+selbst fremde Shops ab.
+
+## Offen
+
+- App-Name: „Wunschzettel“ ist ein Arbeitstitel; im App Store vermutlich vergeben → vor der öffentlichen
+  Freigabe entscheiden (für TestFlight unkritisch).
+- Datenschutzerklärung (`server/src/app/(frontend)/datenschutz`) ist ein Entwurf – vor öffentlicher Freigabe prüfen lassen.
+- Fotos sind im Web-Vorschau-Modus nicht sichtbar (Browser senden keinen Anmelde-Kopf an Bilder); auf dem iPhone schon.
+- „Passwort vergessen“ fehlt noch (braucht E-Mail-Versand auf dem Server).
