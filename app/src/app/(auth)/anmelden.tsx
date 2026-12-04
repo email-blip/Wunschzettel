@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { Screen } from '../../components/Screen'
 import { Button, Field, Note } from '../../components/ui'
@@ -56,6 +57,7 @@ export default function Login() {
           error={error}
         />
         <Button label="Anmelden" onPress={submit} loading={busy} sound={null} />
+        <Button label="Passwort vergessen?" variant="paper" small onPress={() => router.push({ pathname: '/vergessen', params: email.trim() ? { email: email.trim() } : {} })} />
       </Note>
     </Screen>
   )

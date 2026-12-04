@@ -15,6 +15,21 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 24 * 365, // dauerhaft angemeldet (wie Hofhelden)
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000,
+    forgotPassword: {
+      // Link führt auf die eigene Webseite (`/passwort/<token>`), nicht in die Admin-Oberfläche.
+      generateEmailSubject: () => 'Wunschzettel: Neues Passwort vergeben',
+      generateEmailHTML: (args) => {
+        const base = (process.env.PUBLIC_URL || 'http://localhost:3020').replace(/\/$/, '')
+        const link = `${base}/passwort/${args?.token ?? ''}`
+        const name = String((args?.user as { name?: string } | undefined)?.name ?? '').replace(/[<>&"]/g, '')
+        return `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#2A211B">
+<p>Hallo ${name},</p>
+<p>für dein Wunschzettel-Konto wurde ein neues Passwort angefordert. Über diesen Link vergibst du es (eine Stunde gültig):</p>
+<p><a href="${link}" style="display:inline-block;background:#C8302C;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Neues Passwort vergeben</a></p>
+<p style="color:#6B5D50;font-size:14px">Du warst das nicht? Dann ignoriere diese Nachricht – dein Passwort bleibt unverändert.</p>
+</div>`
+      },
+    },
   },
   admin: {
     useAsTitle: 'name',

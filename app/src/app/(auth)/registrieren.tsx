@@ -70,7 +70,8 @@ export default function Register() {
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
-          hint="Mindestens 8 Zeichen."
+          passwordRules="minlength: 8;"
+          hint="Mindestens 8 Zeichen. Das iPhone merkt es sich für dich."
           error={error}
         />
         <Button label="Konto anlegen" icon="🎄" onPress={submit} loading={busy} sound={null} />

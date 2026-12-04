@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, setAuthToken } from './api'
+import { api, setAuthToken, setUnauthorizedHandler } from './api'
 import { getItem, removeItem, setItem } from './storage'
 import type { Id, Tone, User } from './types'
 import { sameId } from './types'
@@ -24,6 +24,7 @@ type Ctx = {
   switchTo: (userId: Id) => void
   refreshMe: () => Promise<void>
   updateMe: (patch: Partial<Pick<User, 'name' | 'tone' | 'avatarKey' | 'geburtstag'>>) => Promise<void>
+  changePassword: (current: string, next: string) => Promise<void>
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
 }
@@ -61,6 +62,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false
     }
+  }, [])
+
+  // Abgelaufene Anmeldung: betroffenes Profil entfernen; ist es das Hauptkonto, zurück zur Anmeldung.
+  useEffect(() => {
+    setUnauthorizedHandler((token) => {
+      setState((cur) => {
+        const hit = cur.profiles.find((p) => p.token === token)
+        if (!hit) return cur
+        const profiles = hit.user.istKind ? cur.profiles.filter((p) => p !== hit) : []
+        const activeId = profiles.some((p) => sameId(p.user.id, cur.activeId)) ? cur.activeId : (profiles[0]?.user.id ?? null)
+        setAuthToken(profiles.find((p) => sameId(p.user.id, activeId))?.token ?? null)
+        void setItem(KEY, JSON.stringify({ profiles, activeId }))
+        return { ready: true, profiles, activeId }
+      })
+    })
+    return () => setUnauthorizedHandler(null)
   }, [])
 
   const upsert = useCallback(
@@ -122,6 +139,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       persist(upsert({ token: active.token, user: { ...active.user, ...res.doc } }, false, state))
     }
 
+    const changePassword: Ctx['changePassword'] = async (current, next) => {
+      if (!active?.user.email) throw new Error('Für dieses Profil gibt es kein Passwort.')
+      // Erst das alte Passwort prüfen – wie bei jeder App üblich.
+      try {
+        await api('/api/users/login', { body: { email: active.user.email, password: current }, token: null })
+      } catch {
+        throw new Error('Das bisherige Passwort stimmt nicht.')
+      }
+      await api(`/api/users/${active.user.id}`, { method: 'PATCH', body: { password: next } })
+      // Frische Anmeldung holen, damit dieses Gerät angemeldet bleibt.
+      const res = await api<{ token: string; user: User }>('/api/users/login', { body: { email: active.user.email, password: next }, token: null })
+      persist(upsert({ token: res.token, user: res.user }, false, state))
+    }
+
     const logout: Ctx['logout'] = async () => {
       setAuthToken(null)
       setState({ ready: true, profiles: [], activeId: null })
@@ -146,6 +177,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       switchTo,
       refreshMe,
       updateMe,
+      changePassword,
       logout,
       deleteAccount,
     }

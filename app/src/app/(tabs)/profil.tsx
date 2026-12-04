@@ -8,6 +8,7 @@ import { Avatar, Button, ErrorNote, Note, Tap, Txt } from '../../components/ui'
 import { API_URL } from '../../lib/api'
 import { confirm } from '../../lib/confirm'
 import { fetchChildren, useLoad } from '../../lib/data'
+import { authenticate, useLock } from '../../lib/lock'
 import { useSession } from '../../lib/session'
 import { cue, setSoundEnabled, soundEnabled, subscribeSound } from '../../lib/sound'
 import { paper, seasonalOccasion, space, themeFor } from '../../lib/theme'
@@ -18,6 +19,7 @@ export default function ProfileTab() {
   const t = useT()
   const { user, profiles, switchTo, addChildSession, updateMe, logout, deleteAccount } = useSession()
   const theme = themeFor(seasonalOccasion())
+  const lock = useLock()
   const sounds = useSyncExternalStore(subscribeSound, soundEnabled, soundEnabled)
   const [editAvatar, setEditAvatar] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,6 +50,10 @@ export default function ProfileTab() {
   const choose = (person: User) =>
     guard(async () => {
       if (sameId(person.id, user.id)) return
+      // Kindersicherung: aus dem Kindermodus zurück zu einem Erwachsenen nur mit Face ID / Geräte-Code.
+      if (user.istKind && !person.istKind && lock.biometry.available) {
+        if (!(await authenticate(`Zu ${person.name} wechseln`))) return
+      }
       setBusyId(String(person.id))
       try {
         if (!profiles.some((p) => sameId(p.user.id, person.id))) await addChildSession(person.id)
@@ -152,8 +158,29 @@ export default function ProfileTab() {
         />
       </Note>
 
+      {isChild || !lock.biometry.available ? null : (
+        <>
+          <SectionTitle color={theme.onSkySoft}>Sicherheit</SectionTitle>
+          <Note style={{ gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              <Txt style={{ flex: 1 }}>🔐 Mit {lock.biometry.label} sperren</Txt>
+              <Switch
+                value={lock.enabled}
+                onValueChange={(v) => void lock.setEnabled(v).then((ok) => ok && cue('success'))}
+                trackColor={{ true: theme.accent, false: paper.line }}
+                accessibilityLabel={`App mit ${lock.biometry.label} sperren`}
+              />
+            </View>
+            <Txt variant="small" color={paper.inkSoft}>
+              Beim Öffnen der App und beim Wechsel aus einem Kinderprofil zurück zu dir.
+            </Txt>
+          </Note>
+        </>
+      )}
+
       {isChild ? null : (
         <View style={{ gap: space.sm, marginTop: space.xl }}>
+          <Button label="Konto & Sicherheit" icon="🔑" variant="ghost" sound="open" onPress={() => router.push('/konto')} />
           <Button label="Datenschutz" variant="ghost" small onPress={() => void Linking.openURL(`${API_URL}/datenschutz`)} />
           <Button label={t('profil.abmelden')} variant="ghost" onPress={() => void onLogout()} />
           <Button label={t('profil.loeschen')} variant="danger" small onPress={() => void onDelete()} />

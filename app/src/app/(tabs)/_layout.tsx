@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { TextKey } from '../../copy/texts'
+import { confirm } from '../../lib/confirm'
+import { useLock } from '../../lib/lock'
 import { usePushRegistration } from '../../lib/push'
 import { useSession } from '../../lib/session'
 import { cue } from '../../lib/sound'
@@ -54,6 +56,24 @@ export default function TabsLayout() {
   const insets = useSafeAreaInsets()
   const { user } = useSession()
   usePushRegistration(user?.id)
+
+  // Einmalig nach der ersten Anmeldung anbieten: App mit Face ID schützen.
+  const lock = useLock()
+  const { biometry, asked, enabled, markAsked, setEnabled } = lock
+  useEffect(() => {
+    if (!user || user.istKind || !biometry.available || asked || enabled) return
+    const id = setTimeout(() => {
+      markAsked()
+      void confirm(
+        `${biometry.label} einschalten?`,
+        `Dann öffnet nur ${biometry.label} deine Wunschzettel und geheimen Ideen. Du bleibst angemeldet und musst dein Passwort nicht jedes Mal eingeben.`,
+        'Einschalten',
+        false,
+      ).then((yes) => (yes ? setEnabled(true) : false))
+    }, 1200)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, biometry.available, asked, enabled])
   const theme = themeFor(seasonalOccasion())
 
   return (

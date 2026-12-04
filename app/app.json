@@ -19,8 +19,12 @@
         "CFBundleDevelopmentRegion": "de",
         "CFBundleLocalizations": [
           "de"
-        ]
-      }
+        ],
+        "NSFaceIDUsageDescription": "Damit nur du deine Wunschzettel und geheimen Geschenkideen öffnen kannst."
+      },
+      "associatedDomains": [
+        "webcredentials:wunschzettel.gut-waitzrodt.de"
+      ]
     },
     "android": {
       "package": "de.sommerlabs.wunschzettel",
@@ -60,7 +64,13 @@
         }
       ],
       "expo-notifications",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Damit nur du deine Wunschzettel und geheimen Geschenkideen öffnen kannst."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,

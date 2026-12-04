@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { de } from '@payloadcms/translations/languages/de'
 import path from 'path'
@@ -34,7 +35,25 @@ const db = usePostgres
     })
   : sqliteAdapter({ client: { url: databaseUri || 'file:./wunschzettel-dev.db' } })
 
+/**
+ * E-Mail (nur für „Passwort vergessen“): aktiv, sobald SMTP_HOST gesetzt ist.
+ * Ohne SMTP schreibt Payload die Mail ins Server-Log – lokal praktisch, in Produktion wirkungslos.
+ */
+const email = process.env.SMTP_HOST
+  ? nodemailerAdapter({
+      defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'wunschzettel@localhost',
+      defaultFromName: 'Wunschzettel',
+      transportOptions: {
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT || 587),
+        secure: process.env.SMTP_PORT === '465',
+        auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+      },
+    })
+  : undefined
+
 export default buildConfig({
+  ...(email ? { email } : {}),
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },

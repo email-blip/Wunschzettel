@@ -36,3 +36,18 @@ selbst fremde Shops ab.
 - Datenschutzerklärung (`server/src/app/(frontend)/datenschutz`) ist ein Entwurf – vor öffentlicher Freigabe prüfen lassen.
 - Fotos sind im Web-Vorschau-Modus nicht sichtbar (Browser senden keinen Anmelde-Kopf an Bilder); auf dem iPhone schon.
 - „Passwort vergessen“ fehlt noch (braucht E-Mail-Versand auf dem Server).
+
+## Konto und Sicherheit (Stand 12/2026)
+
+**Angemeldet bleiben + Face-ID-Sperre statt „Passwort per Face ID“.** Die Anmeldung liegt im iPhone-Schlüsselbund
+(SecureStore) und gilt ein Jahr. Die Sperre (`app/src/lib/lock.tsx`) schützt das Öffnen der App: beim Start und nach
+60 Sekunden im Hintergrund. Ein- und Ausschalten verlangt selbst Face ID. Das Passwort wird nie in der App gespeichert.
+
+**Passwort speichern/ausfüllen macht iOS.** Über die verknüpfte Adresse (`associatedDomains` +
+`/.well-known/apple-app-site-association`) bietet das iPhone an, das Passwort im Schlüsselbund zu sichern und per
+Face ID einzusetzen. Braucht `APPLE_TEAM_ID` in der Server-Umgebung.
+
+**Kindersicherung.** Aus einem Kinderprofil zurück zu einem Erwachsenen geht nur mit Face ID / Geräte-Code.
+
+**Passwort vergessen** läuft über Payloads Token-Mail; der Link führt auf `/passwort/<token>` der eigenen Seite.
+Versand braucht SMTP-Zugangsdaten (`SMTP_*`); ohne sie landet die Mail nur im Server-Log.

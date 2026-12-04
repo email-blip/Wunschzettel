@@ -9,6 +9,12 @@ export const setAuthToken = (token: string | null) => {
 }
 export const getAuthToken = () => authToken
 
+/** Wird gerufen, wenn der Server eine gesendete Anmeldung nicht mehr anerkennt (abgelaufen, Konto gelöscht). */
+let onUnauthorized: ((token: string) => void) | null = null
+export const setUnauthorizedHandler = (fn: ((token: string) => void) | null) => {
+  onUnauthorized = fn
+}
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -49,7 +55,10 @@ export async function api<T>(path: string, opts: Options = {}): Promise<T> {
     throw new ApiError('Keine Verbindung. Ist das Internet da?', 0)
   }
   const data = (await res.json().catch(() => null)) as unknown
-  if (!res.ok) throw new ApiError(messageFrom(res.status, data), res.status)
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized?.(token)
+    throw new ApiError(messageFrom(res.status, data), res.status)
+  }
   return data as T
 }
 

@@ -36,6 +36,12 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PUBLIC_URL: ${PUBLIC_URL:-https://wunschzettel.gut-waitzrodt.de}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
       NODE_ENV: production
     volumes:
       - wunschzettel-media:/app/media

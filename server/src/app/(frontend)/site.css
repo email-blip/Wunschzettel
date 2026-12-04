@@ -178,3 +178,48 @@ a {
     transition: none;
   }
 }
+
+/* Formular (Passwort neu vergeben) */
+.field {
+  display: block;
+  margin: 0.9rem 0;
+}
+.field span {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.35rem;
+}
+.field input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 2px solid var(--paper-line);
+  border-radius: 1rem;
+}
+.field input:focus-visible {
+  outline: 3px solid #e9b44c;
+  outline-offset: 2px;
+  border-color: #e9b44c;
+}
+.note p.error {
+  color: #b3261e;
+  font-weight: 700;
+}
+button.btn {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
