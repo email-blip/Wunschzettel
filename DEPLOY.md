@@ -31,10 +31,14 @@ Unter 5 GB frei erst aufräumen (`docker builder prune -f`, alte Images), sonst 
    kein `tsx`; der Seed läuft deshalb einmalig vom PC oder aus einem Wegwerf-Container mit dem vollen Quelltext
    gegen die Datenbank – genau wie bei Hofhelden:
    ```bash
-   docker run --rm --network wunschzettel_intern -v /opt/wunschzettel:/src -w /src \
-     --env-file .env.production -e DATABASE_URI=postgres://wunschadmin:$DB_PASSWORD@wunschzettel-db:5432/wunschzettel \
-     node:22-alpine sh -c "npm ci && npm run seed"
+   cd /opt/wunschzettel && set -a && . ./.env.production && set +a
+   docker run --rm --network wunschzettel_intern -v /opt/wunschzettel:/src:ro -w /work \
+     --env-file .env.production -e PUSH_DISABLED=true \
+     -e DATABASE_URI="postgres://wunschadmin:${DB_PASSWORD}@wunschzettel-db:5432/wunschzettel" \
+     node:22-alpine sh -c "cp -r /src/. /work/ && npm ci && npm run seed"
    ```
+   Dabei **kein** `NODE_ENV=production` setzen: sonst fehlt `tsx` und Payload gleicht das Schema nicht ab.
+   Danach `docker builder prune -f` (holt ~2 GB Platte zurück).
 6. **Caddy:** Block in `/opt/driveboddy/Caddyfile` ergänzen, dann `docker restart driveboddy-caddy-1`
    (zuverlässiger als reload):
    ```
