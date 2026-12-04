@@ -35,7 +35,8 @@ selbst fremde Shops ab.
   Freigabe entscheiden (für TestFlight unkritisch).
 - Datenschutzerklärung (`server/src/app/(frontend)/datenschutz`) ist ein Entwurf – vor öffentlicher Freigabe prüfen lassen.
 - Fotos sind im Web-Vorschau-Modus nicht sichtbar (Browser senden keinen Anmelde-Kopf an Bilder); auf dem iPhone schon.
-- „Passwort vergessen“ fehlt noch (braucht E-Mail-Versand auf dem Server).
+- „Passwort vergessen“ ist gebaut, verschickt aber erst Mails, wenn `SMTP_*` auf dem Server gesetzt ist.
+- `APPLE_TEAM_ID` auf dem Server fehlt noch (nach dem ersten EAS-Build bekannt) – bis dahin bietet iOS kein Passwort-Speichern an.
 
 ## Konto und Sicherheit (Stand 12/2026)
 
