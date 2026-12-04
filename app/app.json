@@ -28,7 +28,12 @@
         "backgroundColor": "#123A31",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "output": "single",
@@ -60,6 +65,19 @@
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "97d685f2-48cc-4c14-a687-8362b52d3839"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/97d685f2-48cc-4c14-a687-8362b52d3839"
     }
   }
 }
