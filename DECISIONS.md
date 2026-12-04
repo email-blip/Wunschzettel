@@ -36,7 +36,7 @@ selbst fremde Shops ab.
 - Datenschutzerklärung (`server/src/app/(frontend)/datenschutz`) ist ein Entwurf – vor öffentlicher Freigabe prüfen lassen.
 - Fotos sind im Web-Vorschau-Modus nicht sichtbar (Browser senden keinen Anmelde-Kopf an Bilder); auf dem iPhone schon.
 - „Passwort vergessen“ ist gebaut, verschickt aber erst Mails, wenn `SMTP_*` auf dem Server gesetzt ist.
-- `APPLE_TEAM_ID` auf dem Server fehlt noch (nach dem ersten EAS-Build bekannt) – bis dahin bietet iOS kein Passwort-Speichern an.
+- GitHub-Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` und der App-Eintrag in App Store Connect fehlen noch (siehe `docs/TESTFLIGHT-EINRICHTEN.md`).
 
 ## Konto und Sicherheit (Stand 12/2026)
 
@@ -52,3 +52,10 @@ Face ID einzusetzen. Braucht `APPLE_TEAM_ID` in der Server-Umgebung.
 
 **Passwort vergessen** läuft über Payloads Token-Mail; der Link führt auf `/passwort/<token>` der eigenen Seite.
 Versand braucht SMTP-Zugangsdaten (`SMTP_*`); ohne sie landet die Mail nur im Server-Log.
+
+## Build über GitHub (Stand 12/2026)
+
+**GitHub Actions statt EAS Build.** Wie bei PULSE ONE: `.github/workflows/testflight.yml` erzeugt das native Projekt
+(Expo Prebuild), signiert mit dem App-Store-Connect-Schlüssel und lädt zu TestFlight hoch. Kein Apple-Login am PC,
+kein EAS-Kontingent. Preis: Das Repo ist privat, Mac-Runner zählen zehnfach (rund 300 von 2.000 Freiminuten je Build).
+Team-ID `86W9BY22V9` steht in `app.json` und als `APPLE_TEAM_ID` auf dem Server.
