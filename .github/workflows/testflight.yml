@@ -1,8 +1,8 @@
 name: TestFlight
 
 # Nur von Hand: baut die iPhone-App auf einem Mac-Runner, signiert sie automatisch mit dem
-# App-Store-Connect-Schluessel und laedt sie fuer INTERNE TestFlight-Tests hoch.
-# Gleiches Verfahren wie bei PULSE ONE. Keine externen Tester, keine App-Store-Einreichung.
+# App-Store-Connect-Schluessel und laedt sie zu TestFlight hoch (interne und externe Tester).
+# Gleiches Verfahren wie bei PULSE ONE. Keine App-Store-Einreichung.
 #
 # Braucht vier Repository-Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
 # (Inhalt der Datei AuthKey_XXXX.p8, als Text oder base64) und DIST_KEY_PEM (privater
@@ -178,7 +178,6 @@ jobs:
               <key>${BUNDLE_ID}.share-extension</key><string>${PROFILE_SHARE}</string>
             </dict>
             <key>manageAppVersionAndBuildNumber</key><false/>
-            <key>testFlightInternalTestingOnly</key><true/>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive -archivePath "build/$APP_NAME.xcarchive" \
@@ -187,7 +186,7 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             2>&1 | tee build-export.log | grep -E "error:|EXPORT (SUCCEEDED|FAILED)|Upload" || true
           grep -q "EXPORT SUCCEEDED" build-export.log
-          echo "Build ${{ github.run_number }} ist bei App Store Connect (internes TestFlight)."
+          echo "Build ${{ github.run_number }} ist bei App Store Connect (TestFlight)."
 
       - name: API-Schluessel entfernen
         if: always()
