@@ -1,7 +1,7 @@
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import { FlyAway } from '../../components/Celebrate'
 import { Screen } from '../../components/Screen'
@@ -10,6 +10,7 @@ import { uploadImage, type PickedImage } from '../../lib/api'
 import { createWish, fetchList, linkPreview, useLoad } from '../../lib/data'
 import { formatPrice, hostOf, looksLikeUrl, normalizeUrl, parsePrice } from '../../lib/format'
 import { useSession } from '../../lib/session'
+import { getPendingShare, setPendingShare } from '../../lib/share'
 import { cue } from '../../lib/sound'
 import { paper, radius, space, themeFor } from '../../lib/theme'
 import { useT } from '../../lib/tone'
@@ -20,21 +21,23 @@ const MAX_PHOTOS = 3
 export default function NewWish() {
   const t = useT()
   const { user } = useSession()
-  const params = useLocalSearchParams<{ list: string; kind?: string }>()
+  const params = useLocalSearchParams<{ list: string; kind?: string; shared?: string }>()
   const secret = params.kind === 'vorschlag'
   const { data: list } = useLoad(() => fetchList(params.list), `${params.list}-${user?.id}`)
   const theme = themeFor(list?.occasion)
   const ownerName = asDoc<User>(list?.owner)?.name ?? ''
 
-  const [title, setTitle] = useState('')
+  // Aus dem Teilen-Menü: Link, Name und Bilder sind schon da – der Mensch prüft nur noch.
+  const [shared] = useState(() => (params.shared === '1' ? getPendingShare() : null))
+  const [title, setTitle] = useState(shared?.title ?? '')
   const [description, setDescription] = useState('')
-  const [link, setLink] = useState('')
+  const [link, setLink] = useState(shared?.url ?? '')
   const [preview, setPreview] = useState<LinkPreview | null>(null)
   const [previewBusy, setPreviewBusy] = useState(false)
   const [store, setStore] = useState('')
   const [price, setPrice] = useState('')
   const [priority, setPriority] = useState(2)
-  const [photos, setPhotos] = useState<PickedImage[]>([])
+  const [photos, setPhotos] = useState<PickedImage[]>(shared?.images.slice(0, MAX_PHOTOS) ?? [])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [flying, setFlying] = useState(false)
@@ -57,6 +60,14 @@ export default function NewWish() {
       setPreviewBusy(false)
     }
   }
+
+  // Geteilter Link: Vorschau gleich holen, damit Shop, Bild und Preis ohne Tippen dastehen.
+  const checkShared = useEffectEvent(() => void checkLink())
+  useEffect(() => {
+    if (!shared?.url) return
+    const id = setTimeout(checkShared, 0)
+    return () => clearTimeout(id)
+  }, [shared])
 
   const pick = async (camera: boolean) => {
     setError(null)
@@ -95,6 +106,7 @@ export default function NewWish() {
         priority,
         kind: secret ? 'vorschlag' : 'wunsch',
       })
+      if (shared) setPendingShare(null)
       cue(secret ? 'secret' : 'send')
       setFlying(true)
     } catch (e) {
@@ -127,7 +139,7 @@ export default function NewWish() {
           />
         }>
         <Note style={{ gap: space.lg }}>
-          <Field label={t('wunsch.feld.titel')} value={title} onChangeText={setTitle} placeholder={t('wunsch.feld.titel.ph')} maxLength={120} autoFocus={Platform.OS !== 'web'} />
+          <Field label={t('wunsch.feld.titel')} value={title} onChangeText={setTitle} placeholder={t('wunsch.feld.titel.ph')} maxLength={120} autoFocus={Platform.OS !== 'web' && !shared} />
 
           {/* Fotos */}
           <View style={{ gap: space.sm }}>

@@ -18,6 +18,25 @@ export const texts = {
   'tab.kreise': v('Familie', 'Crew', 'Kreise'),
   'tab.profil': v('Ich', 'Profil', 'Profil'),
 
+  // ── Teilen aus anderen Apps ──
+  'teilen.titel': v('Für wen ist das?', 'Auf welchen Zettel?', 'Wohin mit dem Fundstück?'),
+  'teilen.unter': v(
+    'Such einen Zettel aus. Dann schreibe ich es auf.',
+    'Zettel antippen, fertig.',
+    'Ein Tipp auf den Zettel genügt, den Rest übernimmt der Wichtel.',
+  ),
+  'teilen.meine': v('Das wünsche ich mir', 'Für mich', 'Auf meinen Wunschzettel'),
+  'teilen.kinder': v('Für die Kinder', 'Für die Kids', 'Auf den Zettel eines Kindes'),
+  'teilen.andere': v('Heimliche Idee für …', 'Geheime Idee für …', 'Als geheime Geschenkidee für …'),
+  'teilen.leer.titel': v('Noch kein Zettel da', 'Noch kein Zettel', 'Noch kein Wunschzettel vorhanden'),
+  'teilen.leer.text': v(
+    'Mach erst einen Wunschzettel. Dein Fund bleibt so lange hier.',
+    'Leg erst einen Zettel an. Dein Fund wartet so lange.',
+    'Legen Sie zuerst einen Wunschzettel an – das Fundstück wartet geduldig.',
+  ),
+  'teilen.bild': v('Dein Bild', 'Dein Bild', 'Ihr Bild'),
+  'teilen.verwerfen': v('Doch nicht', 'Doch nicht', 'Verwerfen'),
+
   // ── Schenken (Zettel der anderen) ──
   'schenken.titel': v('Wer wünscht sich was?', 'Wer will was?', 'Wer wünscht sich was?'),
   'schenken.unter': v(

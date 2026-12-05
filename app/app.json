@@ -71,6 +71,22 @@
         {
           "faceIDPermission": "Damit nur du deine Wunschzettel und geheimen Geschenkideen öffnen kannst."
         }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosShareExtensionName": "Wunsch merken",
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsImageWithMaxCount": 3
+          },
+          "androidIntentFilters": [
+            "text/*",
+            "image/*"
+          ]
+        }
       ]
     ],
     "experiments": {
