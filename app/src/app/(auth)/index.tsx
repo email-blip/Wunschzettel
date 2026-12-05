@@ -78,7 +78,7 @@ export default function Welcome() {
       }>
       <Animated.View entering={FadeInDown.duration(500)}>
         <Txt variant="display" color="#FBF3E4" style={{ marginTop: space.xl }} accessibilityRole="header">
-          Wunschzettel
+          Wunschwichtel
         </Txt>
         <Txt color="#B9D3C6" style={{ marginTop: 4 }}>
           Für die ganze Familie. Von ganz klein bis ganz weise.

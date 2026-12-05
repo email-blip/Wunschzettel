@@ -38,7 +38,7 @@ export default function CircleDetail() {
   const missingKids = data?.children.filter((c) => !data.members.some((m) => sameId(m.user, c.id))) ?? []
   const code = circle?.inviteCode ?? ''
   const inviteText = circle
-    ? `${circle.emoji ?? '🎁'} Komm in unseren Wunschzettel-Kreis „${circle.name}“!\nCode: ${formatCode(code)}\n${API_URL}/einladung/${code}`
+    ? `${circle.emoji ?? '🎁'} Komm in unseren Wunschwichtel-Kreis „${circle.name}“!\nCode: ${formatCode(code)}\n${API_URL}/einladung/${code}`
     : ''
 
   const run = async (fn: () => Promise<unknown>) => {

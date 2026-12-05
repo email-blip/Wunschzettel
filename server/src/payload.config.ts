@@ -42,7 +42,7 @@ const db = usePostgres
 const email = process.env.SMTP_HOST
   ? nodemailerAdapter({
       defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'wunschzettel@localhost',
-      defaultFromName: 'Wunschzettel',
+      defaultFromName: 'Wunschwichtel',
       transportOptions: {
         host: process.env.SMTP_HOST,
         port: Number(process.env.SMTP_PORT || 587),
@@ -57,7 +57,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
-    meta: { titleSuffix: '· Wunschzettel' },
+    meta: { titleSuffix: '· Wunschwichtel' },
   },
   i18n: { fallbackLanguage: 'de', supportedLanguages: { de } },
   collections: [Users, Circles, Memberships, Wishlists, Wishes, Reservations, Media, PushTokens],

@@ -1,4 +1,4 @@
-export const metadata = { title: 'Datenschutz · Wunschzettel' }
+export const metadata = { title: 'Datenschutz · Wunschwichtel' }
 
 /**
  * ENTWURF – vor einer Veröffentlichung im App Store rechtlich prüfen lassen und
@@ -9,7 +9,7 @@ export default function PrivacyPage() {
   return (
     <>
       <h1>Datenschutz</h1>
-      <p className="lead">Kurz und ehrlich: was die Wunschzettel-App speichert und was nicht.</p>
+      <p className="lead">Kurz und ehrlich: was die Wunschwichtel-App speichert und was nicht.</p>
       <section className="note prose">
         <h2>Was gespeichert wird</h2>
         <p>

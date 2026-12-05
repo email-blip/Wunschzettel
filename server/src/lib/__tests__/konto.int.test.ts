@@ -26,7 +26,7 @@ describe('Passwort vergessen', () => {
     expect(html).not.toContain('/admin')
     // Name wird entschärft – kein HTML aus Nutzereingaben in der Mail.
     expect(html).not.toContain('<Test>')
-    expect(await fp!.generateEmailSubject!({} as never)).toMatch(/Wunschzettel/)
+    expect(await fp!.generateEmailSubject!({} as never)).toMatch(/Wunschwichtel/)
   })
 
   it('Token setzt ein neues Passwort; das alte gilt nicht mehr', async () => {

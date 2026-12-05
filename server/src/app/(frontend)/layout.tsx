@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import './site.css'
 
 export const metadata: Metadata = {
-  title: 'Wunschzettel',
+  title: 'Wunschwichtel',
   description: 'Wunschzettel für die ganze Familie – geheim reservieren, nichts doppelt schenken.',
   robots: { index: false, follow: false },
 }

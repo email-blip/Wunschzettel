@@ -75,7 +75,7 @@ export function LockScreen() {
           </Text>
           {user ? <Avatar avatarKey={user.avatarKey} name={user.name} size={72} ring={theme.gold} /> : null}
           <Txt variant="title" color={theme.onSky} center accessibilityRole="header">
-            {user ? `Hallo ${user.name}!` : 'Wunschzettel'}
+            {user ? `Hallo ${user.name}!` : 'Wunschwichtel'}
           </Txt>
           <Txt color={theme.onSkySoft} center accessibilityLiveRegion="polite">
             {failed ? 'Das hat nicht geklappt. Versuch es nochmal.' : 'Geheime Wünsche bleiben geheim.'}

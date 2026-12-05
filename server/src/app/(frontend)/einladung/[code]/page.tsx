@@ -25,7 +25,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
         </a>
       </section>
       <ol className="steps">
-        <li>App „Wunschzettel“ öffnen (per TestFlight-Einladung installieren).</li>
+        <li>App „Wunschwichtel“ öffnen (per TestFlight-Einladung installieren).</li>
         <li>Anmelden oder neues Konto anlegen.</li>
         <li>„Mit Code beitreten“ antippen und den Code eingeben.</li>
       </ol>

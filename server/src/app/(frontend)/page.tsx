@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
     <>
-      <h1>Wunschzettel</h1>
+      <h1>Wunschwichtel</h1>
       <p className="lead">Für die ganze Familie. Wünschen, heimlich reservieren, nichts doppelt schenken.</p>
       <section className="note">
         <h2>Hier wohnt nur die Technik</h2>

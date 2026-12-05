@@ -136,7 +136,7 @@ export function LockProvider({ children, active }: { children: ReactNode; active
       },
       markAsked: () => persist({ ...saved, asked: true }),
       unlock: async () => {
-        const ok = await guarded('Wunschzettel entsperren')
+        const ok = await guarded('Wunschwichtel entsperren')
         if (ok) setLocked(false)
         return ok
       },

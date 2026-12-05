@@ -17,7 +17,7 @@ export const Users: CollectionConfig = {
     lockTime: 10 * 60 * 1000,
     forgotPassword: {
       // Link führt auf die eigene Webseite (`/passwort/<token>`), nicht in die Admin-Oberfläche.
-      generateEmailSubject: () => 'Wunschzettel: Neues Passwort vergeben',
+      generateEmailSubject: () => 'Wunschwichtel: Neues Passwort vergeben',
       generateEmailHTML: (args) => {
         const base = (process.env.PUBLIC_URL || 'http://localhost:3020').replace(/\/$/, '')
         const link = `${base}/passwort/${args?.token ?? ''}`
