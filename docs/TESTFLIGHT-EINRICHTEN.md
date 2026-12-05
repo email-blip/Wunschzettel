@@ -43,6 +43,16 @@ Einladung in der TestFlight-App annehmen → **Installieren**.
 Das Repository ist öffentlich (wie PULSE ONE), deshalb sind die Builds auf GitHub kostenlos.
 Zugangsdaten gehören nie ins Repository, nur in die Secrets.
 
+## Viertes Geheimnis: Signier-Schlüssel `DIST_KEY_PEM`
+Seit die App eine App-Gruppe nutzt, kann Xcode mit dem API-Schlüssel nicht mehr automatisch signieren
+(Apple weist die Abfrage der App-Gruppen mit 401 ab). Der Workflow holt Zertifikat und Profile deshalb
+selbst über die App-Store-Connect-API (`.github/scripts/asc-signing.mjs`). Dafür braucht er einen eigenen
+privaten Schlüssel als Secret `DIST_KEY_PEM` (RSA 2048, PEM). Das passende Distributions-Zertifikat legt
+der erste Build einmalig im Apple-Konto an; spätere Builds verwenden es wieder.
+
+Schlüssel erzeugen (nur falls das Secret fehlt): `openssl genrsa -traditional 2048`, die Ausgabe komplett
+als Secret eintragen und nirgends sonst speichern.
+
 ## Teilen-Funktion („Wunsch merken“) – einmalig im Entwickler-Portal
 Die Erweiterung fürs Teilen-Menü braucht eine App-Gruppe und eine zweite App-ID. Apple lässt beides nur von Hand anlegen.
 
