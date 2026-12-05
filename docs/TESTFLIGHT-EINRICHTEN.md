@@ -42,3 +42,14 @@ Einladung in der TestFlight-App annehmen → **Installieren**.
 ## Kosten
 Das Repository ist öffentlich (wie PULSE ONE), deshalb sind die Builds auf GitHub kostenlos.
 Zugangsdaten gehören nie ins Repository, nur in die Secrets.
+
+## Teilen-Funktion („Wunsch merken“) – einmalig im Entwickler-Portal
+Die Erweiterung fürs Teilen-Menü braucht eine App-Gruppe und eine zweite App-ID. Apple lässt beides nur von Hand anlegen.
+
+1. https://developer.apple.com/account/resources/identifiers/list/applicationGroup → **+** → **App Groups** →
+   Description `Wunschwichtel`, Identifier `group.de.sommerlabs.wunschzettel` → **Register**
+2. https://developer.apple.com/account/resources/identifiers/list → `de.sommerlabs.wunschzettel` öffnen →
+   **App Groups** anhaken → **Configure** → die Gruppe auswählen → **Save**
+3. Ebenda **+** → **App IDs** → **App** → Description `Wunschwichtel Teilen`, Bundle ID **Explicit**
+   `de.sommerlabs.wunschzettel.share-extension` → **App Groups** anhaken → **Register**, danach öffnen →
+   **Configure** → dieselbe Gruppe auswählen → **Save**

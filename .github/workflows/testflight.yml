@@ -112,7 +112,7 @@ jobs:
               -destination "generic/platform=iOS" -archivePath "build/$APP_NAME.xcarchive" \
               -allowProvisioningUpdates \
               -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-              DEVELOPMENT_TEAM="$TEAM_ID" "$@" \
+              DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="${{ github.run_number }}" "$@" \
               > build-archive.log 2>&1 || true
             grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" build-archive.log | head -60 || true
             grep -q "ARCHIVE SUCCEEDED" build-archive.log
@@ -153,6 +153,13 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
 
+      - name: Signier-Protokolle einsammeln
+        if: failure()
+        run: |
+          mkdir -p build/distlogs
+          find /var/folders "$TMPDIR" -maxdepth 6 -name "*.xcdistributionlogs" -exec cp -R {} build/distlogs/ \; 2>/dev/null || true
+          ls -R build/distlogs | head -20 || true
+
       - name: Protokolle hochladen (7 Tage)
         if: always()
         uses: actions/upload-artifact@v4
@@ -163,5 +170,6 @@ jobs:
             app/build-archive-weg1.log
             app/build-export.log
             app/build/export/*.log
+            app/build/distlogs/**
           retention-days: 7
           if-no-files-found: ignore
